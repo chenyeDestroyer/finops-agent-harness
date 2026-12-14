@@ -1,0 +1,60 @@
+# 用独立的业务命名空间标识测量对象。
+apiVersion: v1
+# 该命名空间仅用于成本变更验证。
+kind: Namespace
+# 部署和 Prometheus 服务可以按此命名空间过滤指标。
+metadata:
+  # 使用不与现有环境重复的名字。
+  name: finops-lab
+# 以下是需要采集成本的 Deployment。
+---
+# 使用当前受支持的 Deployment API。
+apiVersion: apps/v1
+# 按 Deployment 聚合 OpenCost 数据。
+kind: Deployment
+# 同时标识工作负载和其负责团队。
+metadata:
+  # 该名字会出现在 OpenCost 的聚合键中。
+  name: warehouse-jobs
+  # 限制验证到刚创建的命名空间。
+  namespace: finops-lab
+  # 用工作负载标签供异常交接时选择负责人。
+  labels:
+    # 标记模拟团队，不包含真实组织或客户信息。
+    finops.owner: platform-logistics
+# 明确需要监测的运行容量。
+spec:
+  # 用单副本建立基线。
+  replicas: 1
+  # Deployment 负责管理带有指定标签的 Pod。
+  selector:
+    # 匹配下面的 Pod 模板。
+    matchLabels:
+      # 标签值与工作负载名称保持一致。
+      app: warehouse-jobs
+  # 后续放大副本时继续使用相同的 Pod 资源申请。
+  template:
+    # 使新的副本携带与 selector 匹配的标签。
+    metadata:
+      # 保留用于识别该业务的标签。
+      labels:
+        # 由 Deployment selector 匹配。
+        app: warehouse-jobs
+    # 指定每个副本的容器和资源。
+    spec:
+      # 创建一只不访问业务数据的受控容器。
+      containers:
+        # 容器名用于发布快照中的资源请求映射。
+        - name: workload
+          # 使用 Kubernetes 官方 pause 镜像保持 Pod 运行。
+          image: registry.k8s.io/pause:3.10.2
+          # 优先使用 Kind 节点已缓存的镜像。
+          imagePullPolicy: IfNotPresent
+          # 声明可被 OpenCost 计为分配容量的资源。
+          resources:
+            # 采用申请量标记预留容量。
+            requests:
+              # 每个副本预留一个逻辑核心。
+              cpu: "1"
+              # 每个副本预留 256 MiB 内存。
+              memory: 256Mi

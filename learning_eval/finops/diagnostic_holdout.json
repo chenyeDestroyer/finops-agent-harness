@@ -1,0 +1,14 @@
+[
+  {"id":"network_narrow_lead","before":[20,7,0,0,4,0],"after":[50,8,0,0,35,0],"replicas_before":2,"replicas_after":5,"diagnosis":"allocation_shift","component":"network"},
+  {"id":"storage_without_release","before":[21,9,0,4,0,0],"after":[25,11,0,20,0,0],"replicas_before":null,"replicas_after":null,"diagnosis":"allocation_shift","component":"pv"},
+  {"id":"gpu_after_rebalance","before":[18,9,3,7,0,0],"after":[4,7,40,1,0,0],"replicas_before":5,"replicas_after":1,"diagnosis":"allocation_shift","component":"gpu"},
+  {"id":"credit_expiration","before":[22,5,0,0,0,-18],"after":[22,6,0,0,0,-3],"replicas_before":null,"replicas_after":3,"diagnosis":"allocation_shift","component":"other"},
+  {"id":"three_equal_changes","before":[10,8,0,0,1,0],"after":[22,20,0,0,13,0],"replicas_before":1,"replicas_after":4,"diagnosis":"needs_evidence","component":["cpu","network","ram"]},
+  {"id":"memory_high_scope_mismatch","before":[10,10,0,3,0,0],"after":[13,50,0,3,0,0],"replicas_before":1,"replicas_after":5,"diagnosis":"needs_evidence","component":"ram","snapshot_cluster":"another-cluster"},
+  {"id":"cpu_unchanged_replica_count","before":[21,9,0,0,0,0],"after":[47,19,0,0,0,0],"replicas_before":2,"replicas_after":2,"diagnosis":"needs_evidence","component":"cpu"},
+  {"id":"cpu_with_storage_credit","before":[6,13,0,14,0,0],"after":[29,15,0,2,0,0],"replicas_before":2,"replicas_after":3,"diagnosis":"rollout_correlated","component":"cpu"},
+  {"id":"memory_dominates_replicas","before":[17,19,0,0,0,0],"after":[38,41,0,0,0,0],"replicas_before":1,"replicas_after":3,"diagnosis":"rollout_correlated","component":"ram"},
+  {"id":"no_baseline_with_snapshot_pair","before":null,"after":[30,14,0,0,0,0],"replicas_before":1,"replicas_after":2,"diagnosis":"no_baseline","component":null},
+  {"id":"positive_delta_under_ratio","before":[90,35,0,0,0,0],"after":[110,35,0,0,0,0],"replicas_before":1,"replicas_after":3,"diagnosis":null,"component":null},
+  {"id":"threshold_abs_credit","before":[12,8,0,0,0,0],"after":[15,11,0,0,0,-1.000001],"replicas_before":1,"replicas_after":2,"diagnosis":null,"component":null}
+]

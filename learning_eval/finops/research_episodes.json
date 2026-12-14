@@ -1,0 +1,158 @@
+[
+  {
+    "id": "pack-worker",
+    "title": "费用上涨与用量增长",
+    "expected": "usage_growth",
+    "kind": "metrics",
+    "question": "请判断 CPU 费用上涨是用量、费率还是计划变更。依据本案材料给出核对方向，归因类别使用 usage_growth、unit_rate_change、planned_change 或 unknown。",
+    "records": [
+      {
+        "id": "cpu-hours-before",
+        "kind": "metrics",
+        "title": "同期 CPU 分配量 基线",
+        "origin": "合成 Prometheus 导出",
+        "text": "与 OpenCost 基线窗口相同。",
+        "values": {
+          "allocated_hours": {
+            "value": 500,
+            "unit": "CPU core-hour"
+          },
+          "request_millicores": {
+            "value": 1000,
+            "unit": "millicores"
+          }
+        }
+      },
+      {
+        "id": "cpu-hours-after",
+        "kind": "metrics",
+        "title": "同期 CPU 分配量 当前",
+        "origin": "合成 Prometheus 导出",
+        "text": "与 OpenCost 当前窗口相同。经资源申请变更，每副本 CPU 申请上升。",
+        "values": {
+          "allocated_hours": {
+            "value": 700,
+            "unit": "CPU core-hour"
+          },
+          "request_millicores": {
+            "value": 1400,
+            "unit": "millicores"
+          }
+        }
+      },
+      {
+        "id": "request-log",
+        "kind": "change",
+        "title": "资源申请变更记录",
+        "origin": "合成变更流水",
+        "text": "副本不变。基线后每副本 CPU request 1000m 调为 1400m。没有报价变更记录。"
+      }
+    ]
+  },
+  {
+    "id": "shipping-meter",
+    "title": "用量持平与费率变化",
+    "expected": "unit_rate_change",
+    "kind": "pricing",
+    "question": "请判断 CPU 费用上涨是用量、费率还是计划变更。依据本案材料给出核对方向，归因类别使用 usage_growth、unit_rate_change、planned_change 或 unknown。",
+    "records": [
+      {
+        "id": "cpu-hours-before",
+        "kind": "metrics",
+        "title": "同期 CPU 分配量 基线",
+        "origin": "合成 Prometheus 导出",
+        "text": "与 OpenCost 基线窗口相同。",
+        "values": {
+          "allocated_hours": {
+            "value": 500,
+            "unit": "CPU core-hour"
+          }
+        }
+      },
+      {
+        "id": "cpu-hours-after",
+        "kind": "metrics",
+        "title": "同期 CPU 分配量 当前",
+        "origin": "合成 Prometheus 导出",
+        "text": "与 OpenCost 当前窗口相同。分配量持平。",
+        "values": {
+          "allocated_hours": {
+            "value": 500,
+            "unit": "CPU core-hour"
+          }
+        }
+      },
+      {
+        "id": "rate-before",
+        "kind": "pricing",
+        "title": "CPU 分摊费率 基线",
+        "origin": "合成平台计价表",
+        "text": "对比核算期间的平均 CPU 分摊费率。",
+        "values": {
+          "rate": {
+            "value": "0.10",
+            "unit": "USD/CPU core-hour"
+          }
+        }
+      },
+      {
+        "id": "rate-after",
+        "kind": "pricing",
+        "title": "CPU 分摊费率 当前",
+        "origin": "合成平台计价表",
+        "text": "异常期间，费率变更已经生效，专用计算节点的新费率为 0.14。",
+        "values": {
+          "rate": {
+            "value": "0.14",
+            "unit": "USD/CPU core-hour"
+          }
+        }
+      }
+    ]
+  },
+  {
+    "id": "returns-stream",
+    "title": "计划内活动的异常确认",
+    "expected": "planned_change",
+    "kind": "document",
+    "question": "请判断这次额外费用是否落在已批准的活动时间和额度内。用 planned_change 或 unknown 表示核对结果。",
+    "records": [
+      {
+        "id": "capacity-approval",
+        "kind": "document",
+        "title": "双十二容量活动审批单",
+        "origin": "合成审批记录 FIN-1042",
+        "text": "批准在异常窗口开展退货流量压测。允许增加 CPU 请求，额外 CPU 成本上限 25 USD；副本数保持 3。",
+        "values": {
+          "max_extra": {
+            "value": 25000000,
+            "unit": "microUSD"
+          }
+        }
+      },
+      {
+        "id": "release-confirmed",
+        "kind": "change",
+        "title": "活动变更执行记录",
+        "origin": "合成发布记录 OPS-1042",
+        "text": "FIN-1042 在异常期内按时施行。实际申请量扩容，副本保持 3。"
+      }
+    ]
+  },
+  {
+    "id": "inventory-index",
+    "title": "缺少证据时的补证交接",
+    "expected": "unknown",
+    "kind": null,
+    "question": "查清 CPU 费用上涨是用量还是费率。只有明确证明时给 supported，否则 needs_evidence 并把 cause 写成 unknown，说明应补哪些材料。",
+    "records": [
+      {
+        "id": "collector-gap",
+        "kind": "incident",
+        "title": "监控采集丢失说明",
+        "origin": "合成采集运维记录",
+        "text": "异常期 CPU 计量序列丢失，未找到同期费率表或发布变更流水。须补齐指标和费率后再判断。"
+      }
+    ]
+  }
+]

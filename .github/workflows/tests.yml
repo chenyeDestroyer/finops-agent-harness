@@ -1,0 +1,27 @@
+name: Offline checks
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  offline:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.11'
+          cache: pip
+      - run: python -m pip install -r requirements.txt
+      - name: Run unit and integration tests
+        run: python -m unittest discover -s learning_eval/finops -t . -p 'test*.py' -q
+      - name: Check scenario labels and public examples
+        run: |
+          python -m learning_eval.finops.suite75_reference
+          python -m learning_eval.finops.catalog --check

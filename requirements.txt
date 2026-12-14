@@ -1,0 +1,9 @@
+fastapi==0.136.3
+httpx==0.28.1
+langchain-core==1.6.12
+langchain-openai==1.6.2
+openai==3.33.0
+pydantic==2.14.1
+python-dotenv==1.2.2
+starlette==1.9.0
+uvicorn==0.54.0

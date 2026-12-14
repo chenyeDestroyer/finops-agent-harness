@@ -1,0 +1,20 @@
+[
+  {"id":"cpu_replicas","before":[22,8,0,0,0,0],"after":[56,12,0,0,0,0],"replicas_before":1,"replicas_after":3,"diagnosis":"rollout_correlated","component":"cpu"},
+  {"id":"ram_replicas","before":[5,12,0,0,0,0],"after":[8,31,0,0,0,0],"replicas_before":2,"replicas_after":5,"diagnosis":"rollout_correlated","component":"ram"},
+  {"id":"network_not_rollout","before":[10,10,0,0,2,0],"after":[14,11,0,0,60,0],"replicas_before":2,"replicas_after":6,"diagnosis":"allocation_shift","component":"network"},
+  {"id":"storage_only","before":[14,10,0,2,0,0],"after":[14,10,0,35,0,0],"replicas_before":2,"replicas_after":2,"diagnosis":"allocation_shift","component":"pv"},
+  {"id":"gpu_only","before":[10,5,12,0,0,0],"after":[11,7,69,0,0,0],"replicas_before":2,"replicas_after":2,"diagnosis":"allocation_shift","component":"gpu"},
+  {"id":"unmapped_component","before":[10,5,0,0,0,2],"after":[10,5,0,0,0,40],"replicas_before":2,"replicas_after":5,"diagnosis":"allocation_shift","component":"other"},
+  {"id":"one_snapshot","before":[13,8,0,0,0,0],"after":[35,9,0,0,0,0],"replicas_before":null,"replicas_after":5,"diagnosis":"needs_evidence","component":"cpu"},
+  {"id":"replicas_unchanged","before":[22,10,0,0,0,0],"after":[78,11,0,0,0,0],"replicas_before":3,"replicas_after":3,"diagnosis":"needs_evidence","component":"cpu"},
+  {"id":"replicas_decreased","before":[22,10,0,0,0,0],"after":[78,11,0,0,0,0],"replicas_before":8,"replicas_after":2,"diagnosis":"needs_evidence","component":"cpu"},
+  {"id":"cross_cluster","before":[22,10,0,0,0,0],"after":[78,11,0,0,0,0],"replicas_before":2,"replicas_after":7,"diagnosis":"needs_evidence","component":"cpu","snapshot_cluster":"other-cluster"},
+  {"id":"missing_baseline","before":null,"after":[50,11,0,0,0,0],"replicas_before":null,"replicas_after":4,"diagnosis":"no_baseline","component":null},
+  {"id":"zero_reported_baseline","before":[0,0,0,0,0,0],"after":[32,11,0,0,0,0],"replicas_before":0,"replicas_after":5,"diagnosis":"rollout_correlated","component":"cpu"},
+  {"id":"negative_credit_baseline","before":[-5,0,0,0,0,0],"after":[20,3,0,0,0,0],"replicas_before":1,"replicas_after":2,"diagnosis":"rollout_correlated","component":"cpu"},
+  {"id":"growth_below_amount","before":[25,0,0,0,0,0],"after":[29,0,0,0,0,0],"replicas_before":1,"replicas_after":2,"diagnosis":null,"component":null},
+  {"id":"growth_below_percent","before":[100,10,0,0,0,0],"after":[113,10,0,0,0,0],"replicas_before":1,"replicas_after":2,"diagnosis":null,"component":null},
+  {"id":"shrink","before":[30,9,0,0,0,0],"after":[10,8,0,0,0,0],"replicas_before":2,"replicas_after":1,"diagnosis":null,"component":null},
+  {"id":"monetary_boundary","before":[20,5,0,0,0,0],"after":[25,5,0,0,0,0],"replicas_before":1,"replicas_after":2,"diagnosis":"rollout_correlated","component":"cpu"},
+  {"id":"offsetting_components","before":[20,9,4,4,2,1],"after":[41,7,0,3,2,1],"replicas_before":1,"replicas_after":2,"diagnosis":"rollout_correlated","component":"cpu"}
+]

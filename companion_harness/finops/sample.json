@@ -1,0 +1,278 @@
+{
+  "source_name": "finops-sample",
+  "baseline": {
+    "start": "2026-12-01T00:00:00Z",
+    "end": "2026-12-02T00:00:00Z"
+  },
+  "current": {
+    "start": "2026-12-02T00:00:00Z",
+    "end": "2026-12-03T00:00:00Z"
+  },
+  "before": {
+    "code": 200,
+    "data": [
+      {
+        "prod-cn/commerce/deployment/checkout-worker": {
+          "window": {
+            "start": "2026-12-01T00:00:00Z",
+            "end": "2026-12-02T00:00:00Z"
+          },
+          "properties": {
+            "cluster": "prod-cn",
+            "namespace": "commerce",
+            "controllerKind": "deployment",
+            "controller": "checkout-worker"
+          },
+          "totalCost": 34,
+          "cpuCost": 24,
+          "ramCost": 10,
+          "gpuCost": 0,
+          "pvCost": 0,
+          "networkCost": 0
+        },
+        "prod-cn/delivery/deployment/artifact-sync": {
+          "window": {
+            "start": "2026-12-01T00:00:00Z",
+            "end": "2026-12-02T00:00:00Z"
+          },
+          "properties": {
+            "cluster": "prod-cn",
+            "namespace": "delivery",
+            "controllerKind": "deployment",
+            "controller": "artifact-sync"
+          },
+          "totalCost": 23,
+          "cpuCost": 12,
+          "ramCost": 8,
+          "gpuCost": 0,
+          "pvCost": 0,
+          "networkCost": 3
+        }
+      }
+    ]
+  },
+  "after": {
+    "code": 200,
+    "data": [
+      {
+        "prod-cn/commerce/deployment/checkout-worker": {
+          "window": {
+            "start": "2026-12-02T00:00:00Z",
+            "end": "2026-12-03T00:00:00Z"
+          },
+          "properties": {
+            "cluster": "prod-cn",
+            "namespace": "commerce",
+            "controllerKind": "deployment",
+            "controller": "checkout-worker"
+          },
+          "totalCost": 99,
+          "cpuCost": 82,
+          "ramCost": 17,
+          "gpuCost": 0,
+          "pvCost": 0,
+          "networkCost": 0
+        },
+        "prod-cn/delivery/deployment/artifact-sync": {
+          "window": {
+            "start": "2026-12-02T00:00:00Z",
+            "end": "2026-12-03T00:00:00Z"
+          },
+          "properties": {
+            "cluster": "prod-cn",
+            "namespace": "delivery",
+            "controllerKind": "deployment",
+            "controller": "artifact-sync"
+          },
+          "totalCost": 46,
+          "cpuCost": 12,
+          "ramCost": 8,
+          "gpuCost": 0,
+          "pvCost": 0,
+          "networkCost": 26
+        },
+        "prod-cn/billing/deployment/reporting-job": {
+          "window": {
+            "start": "2026-12-02T00:00:00Z",
+            "end": "2026-12-03T00:00:00Z"
+          },
+          "properties": {
+            "cluster": "prod-cn",
+            "namespace": "billing",
+            "controllerKind": "deployment",
+            "controller": "reporting-job"
+          },
+          "totalCost": 12,
+          "cpuCost": 10,
+          "ramCost": 2,
+          "gpuCost": 0,
+          "pvCost": 0,
+          "networkCost": 0
+        }
+      }
+    ]
+  },
+  "snapshot_cluster": "prod-cn",
+  "deployments_before": {
+    "apiVersion": "apps/v1",
+    "kind": "DeploymentList",
+    "items": [
+      {
+        "metadata": {
+          "namespace": "commerce",
+          "name": "checkout-worker",
+          "labels": {
+            "finops.owner": "platform-payments"
+          },
+          "annotations": {
+            "deployment.kubernetes.io/revision": "13"
+          }
+        },
+        "spec": {
+          "replicas": 2,
+          "template": {
+            "spec": {
+              "containers": [
+                {
+                  "name": "worker",
+                  "resources": {
+                    "requests": {
+                      "cpu": "500m",
+                      "memory": "768Mi"
+                    }
+                  }
+                }
+              ]
+            }
+          }
+        }
+      },
+      {
+        "metadata": {
+          "namespace": "delivery",
+          "name": "artifact-sync",
+          "labels": {
+            "finops.owner": "build-infra"
+          },
+          "annotations": {
+            "deployment.kubernetes.io/revision": "13"
+          }
+        },
+        "spec": {
+          "replicas": 1,
+          "template": {
+            "spec": {
+              "containers": [
+                {
+                  "name": "worker",
+                  "resources": {
+                    "requests": {
+                      "cpu": "500m",
+                      "memory": "768Mi"
+                    }
+                  }
+                }
+              ]
+            }
+          }
+        }
+      }
+    ]
+  },
+  "deployments_after": {
+    "apiVersion": "apps/v1",
+    "kind": "DeploymentList",
+    "items": [
+      {
+        "metadata": {
+          "namespace": "commerce",
+          "name": "checkout-worker",
+          "labels": {
+            "finops.owner": "platform-payments"
+          },
+          "annotations": {
+            "deployment.kubernetes.io/revision": "14"
+          }
+        },
+        "spec": {
+          "replicas": 6,
+          "template": {
+            "spec": {
+              "containers": [
+                {
+                  "name": "worker",
+                  "resources": {
+                    "requests": {
+                      "cpu": "500m",
+                      "memory": "768Mi"
+                    }
+                  }
+                }
+              ]
+            }
+          }
+        }
+      },
+      {
+        "metadata": {
+          "namespace": "delivery",
+          "name": "artifact-sync",
+          "labels": {
+            "finops.owner": "build-infra"
+          },
+          "annotations": {
+            "deployment.kubernetes.io/revision": "14"
+          }
+        },
+        "spec": {
+          "replicas": 1,
+          "template": {
+            "spec": {
+              "containers": [
+                {
+                  "name": "worker",
+                  "resources": {
+                    "requests": {
+                      "cpu": "500m",
+                      "memory": "768Mi"
+                    }
+                  }
+                }
+              ]
+            }
+          }
+        }
+      },
+      {
+        "metadata": {
+          "namespace": "billing",
+          "name": "reporting-job",
+          "labels": {
+            "finops.owner": "finance-data"
+          },
+          "annotations": {
+            "deployment.kubernetes.io/revision": "14"
+          }
+        },
+        "spec": {
+          "replicas": 2,
+          "template": {
+            "spec": {
+              "containers": [
+                {
+                  "name": "worker",
+                  "resources": {
+                    "requests": {
+                      "cpu": "500m",
+                      "memory": "768Mi"
+                    }
+                  }
+                }
+              ]
+            }
+          }
+        }
+      }
+    ]
+  }
+}

@@ -1,0 +1,237 @@
+<!doctype html>
+<!-- 声明工作台的主要访问语言。 -->
+<html lang="zh-CN">
+<!-- 载入页面元信息与同源样式。 -->
+<head>
+  <!-- 使用 UTF-8 显示业务字段。 -->
+  <meta charset="utf-8">
+  <!-- 让窄屏布局按设备宽度重排。 -->
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!-- 让浏览器标签标明当前业务。 -->
+  <title>云成本调查 · FinOps</title>
+  <!-- 加载工作台样式。 -->
+  <link rel="stylesheet" href="/static/desk.css">
+  <!-- 解析页面完成后连接工单 API。 -->
+  <script src="/static/desk.js" defer></script>
+</head>
+<!-- 显示导入、办案与审批的完整界面。 -->
+<body>
+  <!-- 跳过导航，直接聚焦工作区。 -->
+  <a class="skip-link" href="#main">跳到调查工作区</a>
+  <!-- 标记产品与已登录的本地审批身份。 -->
+  <header class="masthead">
+    <!-- 内层对齐主内容列。 -->
+    <div class="mast-inner">
+      <!-- 图形仅用于识别工作台，产品名称提供可读文本。 -->
+      <a class="brand" href="/"><span class="brand-mark" aria-hidden="true"></span><b>FINOPS</b><span>工作台</span></a>
+      <!-- 只展示当前服务返回的操作员。 -->
+      <div class="session-nav"><a href="/evaluation">调查评测</a><span class="operator" id="actor">本地会话</span></div>
+    </div>
+  </header>
+  <!-- 将输入和处理结果放在同一工作区。 -->
+  <main id="main" tabindex="-1">
+    <!-- 首页入口包含业务解释与导入动作。 -->
+    <section class="intro" aria-labelledby="page-title">
+      <!-- 说明收益及该页面实际处理的对象。 -->
+      <div><h1 id="page-title">云成本监控与调查</h1><p id="intro-copy">Kubernetes 工作负载的费用取证、审批交接与回落复核。</p></div>
+      <!-- 同组放置演示、实际账单与刷新动作。 -->
+      <div class="toolbar">
+        <!-- 演示记录会标注来源并使用虚构数据。 -->
+        <button id="sample" type="button">载入示例</button>
+        <!-- 读取后台已经保存的最新情况。 -->
+        <button id="refresh" type="button">刷新</button>
+        <!-- 真正的按钮支持键盘操作和请求期间禁用。 -->
+        <button id="scan-now" class="primary" type="button" hidden>立即扫描</button>
+        <button id="import-file" type="button">导入证据包</button>
+        <!-- 按钮打开原生文件选择器，后端继续校验格式与大小。 -->
+        <input id="file" hidden type="file" accept=".json,application/json">
+      </div>
+    </section>
+    <section id="monitor" aria-label="自动监控" hidden>
+      <div class="monitor-header">
+        <div class="monitor-indicators">
+          <span id="watch-state" class="signal"></span>
+          <span id="agent-state" class="signal"></span>
+          <span id="monitor-scope"></span>
+        </div>
+        <span id="scan-time"></span>
+      </div>
+      <p id="monitor-error" role="status" hidden></p>
+      <div class="monitor-metrics">
+        <article class="metric large">
+          <h2>本期分摊 <small>USD</small></h2>
+          <div class="money-line"><strong id="monitor-cost"></strong><span id="trend" aria-hidden="true"></span></div>
+          <span id="monitor-window"></span>
+        </article>
+        <article class="metric">
+          <h2>待人工审核</h2><strong id="monitor-review"></strong><span id="monitor-running"></span>
+        </article>
+        <article class="metric">
+          <h2>待费用复查</h2><strong id="monitor-follow"></strong><span id="monitor-closed"></span>
+        </article>
+        <article class="metric">
+          <h2>合并异常</h2><strong id="monitor-merged"></strong><span id="monitor-cooling"></span>
+        </article>
+      </div>
+      <details class="monitor-detail">
+        <summary><span>部署与扫描记录</span><span id="last-observation"></span></summary>
+        <p id="policy"></p>
+        <div class="monitor-log">
+          <div><h3>部署变更 · 观察时间</h3><ol id="observations"></ol></div>
+          <div><h3>最近账期 · 费用分摊</h3><ol id="scan-list"></ol></div>
+        </div>
+      </details>
+    </section>
+    <details id="monitor-help" hidden>
+      <summary>手动模式 · 查看自动监控启动方式</summary>
+      <p>从项目根目录启动本机实验监控。默认只读 docker-desktop 的 finops-lab，建单后等待手动调查。</p>
+      <code>.\.venv\Scripts\python.exe -m finops_main --monitor --port 8624 --db data/finops-monitor.sqlite3</code>
+      <p>如需自动派发调查，启动时增加 --model。异常工单及调查材料会传给所配置的模型服务。</p>
+    </details>
+    <!-- 已配置实际 OpenCost 地址时展示采集入口。 -->
+    <details id="collect" class="collector" hidden>
+      <!-- 采集使用两个完整且等长的核算窗口。 -->
+      <summary>从 OpenCost 采集</summary>
+      <!-- 本机时间转换为带时区时间后提交。 -->
+      <form id="capture-form">
+        <!-- 输入栏按屏幕宽度自动换行。 -->
+        <div class="capture-grid">
+          <!-- 来源标识用于区分不同账单库。 -->
+          <label>数据来源标识<input name="source_name" value="opencost" pattern="[a-zA-Z0-9._\-]+" maxlength="80" required></label>
+          <!-- 设置对照窗口的两个边界。 -->
+          <label>基线开始<input name="baseStart" type="datetime-local" required></label>
+          <label>基线结束<input name="baseEnd" type="datetime-local" required></label>
+          <!-- 设置当前窗口的两个边界。 -->
+          <label>当前开始<input name="nowStart" type="datetime-local" required></label>
+          <label>当前结束<input name="nowEnd" type="datetime-local" required></label>
+          <!-- 由用户调整异常的最低金额。 -->
+          <label>最低增量（USD）<input name="min_delta_usd" value="5" type="number" min="0.000001" step="0.000001" required></label>
+          <!-- 发布快照中的对象只能关联到明确集群。 -->
+          <label>快照所属集群<input name="snapshot_cluster" maxlength="120"></label>
+          <!-- 可选工作负载快照用于核对变更。 -->
+          <label>变更前 DeploymentList<input name="deployments_before" type="file" accept=".json,application/json"></label>
+          <label>变更后 DeploymentList<input name="deployments_after" type="file" accept=".json,application/json"></label>
+        </div>
+        <!-- 按本机浏览器时区解释四个时间输入。 -->
+        <p>时间按本机时区填写。已结束的等长窗口可以比较。采购账单与闲置分摊由 OpenCost 管理。</p>
+        <!-- 将选定窗口提交后端采集。 -->
+        <button type="submit">采集并扫描</button>
+      </form>
+    </details>
+    <!-- 提供导入、审批或网络失败信息。 -->
+    <p id="status" class="notice" aria-live="polite"></p>
+    <!-- 工单队列与选中工单使用宽屏双列布局。 -->
+    <div class="workspace">
+      <!-- 以可键盘操作的列表提供工作负载导航。 -->
+      <section class="panel queue" aria-labelledby="queue-title">
+        <!-- 汇总当前队列记录数。 -->
+        <div class="panel-head"><h2 id="queue-title">调查队列</h2><span class="queue-count" id="total"></span></div>
+        <!-- 筛选工单状态，默认显示全部。 -->
+        <label for="filter">状态</label>
+        <select id="filter">
+          <!-- 每个值对应持久化状态。 -->
+          <option value="">全部</option>
+          <option value="queued">待调查</option>
+          <option value="running">调查中</option>
+          <option value="review">待复核</option>
+          <option value="failed">调查失败</option>
+          <option value="handed_off">已交接</option>
+          <!-- 后续核算或预期变更认定完成。 -->
+          <option value="closed">已复盘</option>
+        </select>
+        <!-- 提供服务端查询历史工单及游标翻页。 -->
+        <details class="section" id="history-search">
+          <!-- 选择后可按准确字段检索整个工单库。 -->
+          <summary>查找历史工单</summary>
+          <!-- 与现有队列共用选择行为。 -->
+          <form id="history-form" class="capture-grid">
+            <!-- 这些过滤条件对应后台索引。 -->
+            <label>集群<input name="cluster" maxlength="160"></label>
+            <label>命名空间<input name="namespace" maxlength="160"></label>
+            <label>服务名<input name="workload" maxlength="160"></label>
+            <label>负责人<input name="owner" maxlength="160"></label>
+            <label>更新起点<input name="since" type="datetime-local"></label>
+            <!-- 页游标由服务端返回。 -->
+            <div class="toolbar"><button type="submit">查找</button><button type="button" id="history-next" hidden>下一页</button><button type="button" id="history-reset" hidden>最近工单</button></div>
+          </form>
+        </details>
+        <!-- 工单按钮与金额由 API 数据生成。 -->
+        <ul id="cases" class="cases"></ul>
+      </section>
+      <!-- 展示证据、候选结论、审批和运行日志。 -->
+      <section class="panel detail" aria-labelledby="case-title">
+        <!-- 选中工单时更新名称、来源、状态与负责人。 -->
+        <div class="panel-head case-head"><h2 id="case-title">工单详情</h2><span class="status-chip" id="state" hidden></span></div>
+        <p id="case-meta">选择工单以查看费用、变更和处理进展。</p>
+        <!-- 费用卡和发布快照共用选中的调查对象。 -->
+        <div id="case-body" hidden>
+          <!-- 展示两期 OpenCost 金额与它们的差异。 -->
+          <p id="monitor-case" hidden></p>
+          <dl class="totals"><div><dt>基线费用</dt><dd id="before"></dd></div><div><dt>异常期费用</dt><dd id="after"></dd></div><div><dt>费用增量</dt><dd id="delta"></dd></div></dl>
+          <!-- 左边展示分摊窗口，右边完成调查和人工交接。 -->
+          <div class="case-grid">
+            <!-- 图表展示工单里的离散窗口及各自费用。 -->
+            <figure class="section cost-figure" aria-labelledby="figure-title">
+              <!-- 单位用于标明图表和数值的相同口径。 -->
+              <div class="panel-head"><h3 id="figure-title">费用窗口</h3><span class="unit">USD</span></div>
+              <!-- 由工单生成柱形和数值文本。 -->
+              <ul id="cost-windows" class="cost-windows"></ul>
+            </figure>
+            <!-- 操作员可发起调查、复核或下载现有交接单。 -->
+            <div class="section verdict">
+            <!-- 提议区域始终与当前工单绑定。 -->
+            <h3>调查与交接</h3><p id="diagnosis"></p><p id="citations"></p>
+            <!-- 汇总最近一次运行的取证数量和供应商用量。 -->
+            <p id="run-summary" class="run-summary" hidden></p>
+            <!-- 从本次执行摘要定位到完整事件轨迹。 -->
+            <p id="trace-jump" hidden><a href="#trace">查看运行轨迹</a></p>
+            <!-- 启用模型时需操作员主动选择。 -->
+            <label id="model-field" hidden><input type="checkbox" id="model"> 用模型在后台按需调查</label>
+            <!-- 模型按该工单和当前输入决定下一步，不复用上一案问题。 -->
+            <label id="research-question-field" hidden>调查问题<input id="research-question" maxlength="500" placeholder="留空使用默认调查问题"></label>
+            <!-- 只有绑定历史费用源的工单才显示额外的验收条件。 -->
+            <label id="history-offsets-field" hidden>必查账期（向前天数，可选）<input id="history-offsets" maxlength="30" placeholder="例如 7,14,21,28，留空由模型选"></label>
+            <!-- 上传可被查找的证据条目数组。 -->
+            <button id="add-source" type="button" hidden>补充调查证据</button>
+            <input id="source-file" type="file" accept=".json,application/json" hidden>
+            <!-- 按工单状态显示当前可用动作。 -->
+            <div class="toolbar"><button id="run" type="button" class="primary">开始调查</button><button id="approve" type="button" class="primary" hidden>批准生成处置单</button><a id="handoff" hidden>下载处置单</a></div>
+            </div>
+          </div>
+          <!-- 分量表和发布快照保留各自的证据定位。 -->
+          <div class="proof-grid">
+            <!-- 显示各分量的对照金额与可核验时间窗。 -->
+            <div class="section" id="cost-proof" tabindex="-1"><h3>费用分量</h3><ul id="windows"></ul><table><thead><tr><th scope="col">分量</th><th scope="col">费用变化</th></tr></thead><tbody id="components"></tbody></table></div>
+            <!-- 显示发布的前后版本、副本数与资源申请。 -->
+            <div class="section" id="deployment-proof" tabindex="-1"><h3>发布证据</h3><div id="deployment" class="snapshots"></div></div>
+          </div>
+          <!-- 处置后登记复盘，回落结案须导入等长窗口的分摊证据。 -->
+          <div class="section" id="resolution-panel" hidden>
+            <!-- 用户复查原异常是否合理或已经回落。 -->
+            <h3>处置复盘</h3><p id="resolution-result"></p>
+            <!-- 已交接工单可以选择一种关闭方式。 -->
+            <form id="resolution-form">
+              <!-- 让分类影响用户需要提交的证据。 -->
+              <label for="decision">关闭原因</label>
+              <select id="decision" name="decision">
+                <!-- 合理的支出增长记录具体的业务背景。 -->
+                <option value="expected_change">确认是预期变更</option>
+                <!-- 实际回落由后端用第三期费用核算。 -->
+                <option value="verified_reduction">核验费用已回落</option>
+              </select>
+              <!-- 可恢复的操作员复盘记录。 -->
+              <label for="note">复盘记录</label><textarea id="note" name="note" rows="3" required minlength="4" maxlength="500"></textarea>
+              <!-- 作为回落依据的第三段 OpenCost 原始响应。 -->
+              <label id="followup-field" hidden>后续分摊证据（含 window 与 allocation）<input id="followup" name="followup" type="file" accept=".json,application/json"></label>
+              <!-- 复盘动作与交接审批分别生效。 -->
+              <button class="primary" type="submit">保存复盘并关闭工单</button>
+            </form>
+          </div>
+          <!-- 按发生顺序展示已持久化的审计事件。 -->
+          <div class="section" id="trace" tabindex="-1"><h3>运行轨迹</h3><ol id="events" class="timeline"></ol></div>
+        </div>
+      </section>
+    </div>
+  </main>
+</body>
+</html>

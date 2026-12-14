@@ -1,0 +1,257 @@
+/* 暗色面板搭配服务状态色，所有金额同时用文字表示。 */
+:root { color-scheme: dark; --bg:#0a0e17; --surface:#111827; --raised:#1a202c; --line:#29354a; --text:#fff; --muted:#94a3b8; --blue:#3b82f6; --blue-text:#9bc4ff; --red:#ff3366; --pink:#ff789b; --amber:#f59e0b; --green:#10b981; --green-text:#6ee7b7; --edge:12px; --mono:"IBM Plex Mono",Consolas,monospace; }
+/* 尺寸包含控件边框，避免窄屏相加溢出。 */
+* { box-sizing:border-box; }
+/* 页面上部用低对比光晕衬托操作台。 */
+body { margin:0; min-height:100vh; color:var(--text); background:var(--bg); font:15px/1.55 Geist,"Segoe UI","Microsoft YaHei UI",sans-serif; }
+/* 空状态和禁用操作由业务判断控制显隐。 */
+[hidden] { display:none !important; }
+/* 页眉在深色底上使用薄面板，与主内容保持同一宽度。 */
+.masthead { border-bottom:1px solid var(--line); background:rgba(10,14,23,.75); backdrop-filter:blur(14px); }
+/* 品牌与操作员分列，窄屏允许自动换行。 */
+.mast-inner { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px 24px; width:min(1440px,calc(100% - 72px)); min-height:67px; margin:auto; padding:8px 0; }
+/* 品牌链接保留可见键盘焦点及足够触控面积。 */
+.brand { display:inline-flex; align-items:center; gap:10px; min-height:44px; font-family:var(--mono); color:var(--text); text-decoration:none; }
+/* 数据台标记沿品牌蓝高亮。 */
+.brand-mark { width:29px; height:29px; border-radius:7px; border:1px solid #4f86d8; background:#142f58; display:grid; place-items:center; }
+/* 三条柱形组成费用图的标记。 */
+.brand-mark::before { content:""; width:14px; height:13px; background:#9bc4ff; clip-path:polygon(0 72%,23% 72%,23% 100%,39% 100%,39% 42%,62% 42%,62% 100%,77% 100%,77% 0,100% 0,100% 100%,0 100%); }
+/* 品牌正文和操作员标记通过字重区分。 */
+.brand > b { letter-spacing:.12em; }
+/* 次要文本使用清晰的浅蓝灰。 */
+.brand > span:last-child,.operator { color:var(--muted); font-size:.86rem; }
+/* 本地操作者按普通会话提示显示，避免把本地身份当作环境状态。 */
+.operator { border:1px solid var(--line); padding:5px 10px; border-radius:8px; }
+/* 键盘用户能跳过页眉。 */
+.skip-link { position:fixed; left:12px; top:12px; z-index:3; padding:10px; background:var(--bg); transform:translateY(-160%); }
+/* 键盘聚焦时显示跳转链接。 */
+.skip-link:focus { transform:none; }
+/* 工作区按屏幕扩展，保持主内容左右呼吸。 */
+main { width:min(1440px,calc(100% - 72px)); margin:auto; padding:38px 0 60px; }
+/* 标题与入口动作构成同一操作栏。 */
+.intro { display:flex; align-items:end; justify-content:space-between; flex-wrap:wrap; gap:18px; }
+/* 统一页内标题和表单说明的外边距。 */
+h1,h2,h3,p,figure { margin:0; }
+/* 标题使用高对比字重，尺寸适应移动端。 */
+h1 { font-size:clamp(29px,3.7vw,49px); line-height:1.15; letter-spacing:-.045em; font-weight:750; }
+/* 主标题仅增加业务范围信息。 */
+.intro p { color:var(--muted); margin-top:10px; }
+/* 操作保持原顺序，并在窄屏折行。 */
+.toolbar { display:flex; align-items:center; flex-wrap:wrap; gap:8px; }
+/* 控件和文字使用一致的字形、尺寸与圆角。 */
+button,input,select,textarea { font:inherit; }
+/* 炭色控件以描边区别于面板。 */
+button { min-height:44px; border:1px solid #3a4c66; background:#162134; color:var(--text); border-radius:8px; padding:8px 13px; cursor:pointer; transition:background .16s,border-color .16s; }
+/* 鼠标聚焦时用真实边框变化提示动作。 */
+button:hover:not(:disabled) { background:#20324d; border-color:#7696c0; }
+/* 主操作采用电光蓝，深色按钮文字保持对比度。 */
+button.primary { background:var(--blue); color:var(--bg); border-color:#5796ff; font-weight:720; }
+/* 让蓝色按钮的悬停状态保持深色文字。 */
+button.primary:hover:not(:disabled) { background:#6aaaFF; border-color:#8cbbff; }
+/* 正在执行的动作暂停交互。 */
+button:disabled { opacity:.62; cursor:wait; }
+/* 键盘焦点使用粗描边并与控件边界分开。 */
+:focus-visible { outline:2px solid #a9ceff; outline-offset:3px; }
+/* 表单信息反馈占位，避免每次操作引起大幅跳动。 */
+.notice { margin:12px 0; min-height:23px; color:var(--muted); }
+/* 失败状态增加可读文字和明显的告警色。 */
+.notice.error { color:var(--pink); }
+/* 调查队列和案卷组成同一张双栏工作台。 */
+.workspace { display:grid; grid-template-columns:minmax(220px,278px) minmax(0,1fr); gap:16px; align-items:start; }
+/* 面板使用单层边框和节制的蓝色边缘。 */
+.panel,.collector { min-width:0; border:1px solid var(--line); border-radius:var(--edge); background:rgba(17,24,39,.96); padding:22px; box-shadow:0 10px 30px #03071245; }
+/* 采集区与标题和调查区对齐。 */
+.collector { margin-top:16px; }
+/* 采集表单展开控件可用键盘操作。 */
+summary { cursor:pointer; font-weight:670; min-height:32px; }
+/* 日期与上传资料的输入自动根据宽度分列。 */
+.capture-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,205px),1fr)); gap:12px; margin-top:14px; }
+/* 表单标签与字段建立垂直阅读顺序。 */
+.capture-grid label { display:grid; gap:5px; }
+/* 深色表单字段仍提供足够颜色区分。 */
+.capture-grid input,select,textarea,#followup { min-width:0; width:100%; min-height:44px; color:var(--text); background:#0d1523; border:1px solid #405471; border-radius:7px; padding:8px; }
+/* 文件名在字段内换行，避免压宽证据区域。 */
+textarea { resize:vertical; }
+/* 表单说明与输入保留间距。 */
+.collector form > p { margin:12px 0; color:var(--muted); }
+/* 让标题、状态和单位位于同一行。 */
+.panel-head { display:flex; gap:10px; align-items:center; justify-content:space-between; margin-bottom:10px; }
+/* 标题层级与案卷名称有不同尺寸。 */
+h2 { font-size:1.08rem; }
+/* 案卷名可完整呈现长工作负载 ID。 */
+.case-head h2 { min-width:0; font-size:clamp(19px,2.35vw,31px); overflow-wrap:anywhere; line-height:1.15; }
+/* 证据区标题与指标区标签清晰区分。 */
+h3 { font-size:1rem; }
+/* 队列筛选和核算元信息为浅蓝灰文字。 */
+.queue label,.queue-count,#case-meta,#windows,small,.timeline time,.unit { color:var(--muted); font-size:.84rem; }
+/* 保留核算窗的逐行阅读位置。 */
+#windows { margin:0 0 8px; padding:0; list-style:none; }
+/* 把历史筛选和补证操作放进现有调查栏目。 */
+#history-search { margin-top:12px; }
+/* 查询时间和筛选操作使用队列窄栏宽度。 */
+#history-form { grid-template-columns:minmax(0,1fr); }
+/* 模型问题和补证操作保持原有暗色对比。 */
+#research-question { display:block;width:100%;margin-top:5px;padding:8px;color:var(--text);background:var(--surface);border:1px solid var(--line);border-radius:7px; }
+/* 将可用证据和开始调查分成两个触控区域。 */
+#add-source { margin:0 0 8px; }
+/* 案卷头部完整显示环境来源和版本。 */
+#case-meta { overflow-wrap:anywhere; }
+/* 选择框分别与页标题和队列条目隔开。 */
+.queue select { margin-top:5px; }
+/* 轨迹、费用窗和队列用结构化的可读列表。 */
+.cases,.timeline,.cost-windows { padding:0; list-style:none; margin:12px 0 0; }
+/* 工作负载选择标题最多占可用宽度。 */
+.case-link { display:grid; grid-template-columns:minmax(0,1fr) auto; width:100%; text-align:left; gap:6px; background:#101b2d; border:1px solid var(--line); padding:11px; margin-bottom:7px; }
+/* 选中案卷用蓝边和暗蓝填充与其他记录区分。 */
+.case-link[aria-current="true"] { border-color:var(--blue); background:#142849; }
+/* 来源和服务名允许折行。 */
+.case-link strong,.case-link small,.timeline { overflow-wrap:anywhere; }
+/* 金额用红色文本和精确数值标出。 */
+.amount,#delta { color:var(--pink); font-family:var(--mono); font-variant-numeric:tabular-nums; }
+/* 缺少基线标记为待补充。 */
+.amount.missing,#delta.missing { color:var(--amber); }
+/* 已复盘案卷保留原异常金额并增加绿色状态文字。 */
+.status-chip { display:inline-flex; align-items:center; gap:6px; border:1px solid currentColor; border-radius:999px; padding:4px 9px; white-space:nowrap; font-size:.76rem; color:var(--blue-text); background:#15243b; }
+/* 业务状态用圆点与短文字双重表示。 */
+.status-chip::before { content:""; width:.48em; height:.48em; border-radius:50%; background:currentColor; }
+/* 等待审核和待补可执行工作使用暖色。 */
+.status-chip[data-state="review"],.case-state[data-state="review"] { color:#f9bd58; }
+/* 失败状态使用红色系。 */
+.status-chip[data-state="failed"],.case-state[data-state="failed"] { color:var(--pink); }
+/* 生效的交接及复盘用绿色。 */
+.status-chip:is([data-state="closed"],[data-state="handed_off"]),.case-state:is([data-state="closed"],[data-state="handed_off"]) { color:var(--green-text); }
+/* 费用摘要由三项并列指标组成。 */
+.totals { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; margin:16px 0 12px; }
+/* 指标块使用稍浅的面板和细边框。 */
+.totals > div,.section { min-width:0; padding:14px; border:1px solid var(--line); border-radius:11px; background:#0d1523; }
+/* 金额辅助名称保持可读。 */
+dt { color:var(--muted); font-size:.85rem; }
+/* 等宽数字让基线与变化可直接比较。 */
+dd { margin:6px 0 0; overflow-wrap:anywhere; font:650 clamp(16px,2.05vw,29px)/1.15 var(--mono); }
+/* 费用图占较宽列，旁边呈现人工处置。 */
+.case-grid,.proof-grid { display:grid; grid-template-columns:minmax(0,1.15fr) minmax(0,1fr); align-items:stretch; gap:12px; margin-bottom:12px; }
+/* 同时支持两个或三个真实核算窗口。 */
+.cost-windows { display:grid; grid-auto-flow:column; grid-auto-columns:minmax(0,1fr); gap:10px; }
+/* 图上每期保留精确金额和时期名。 */
+.cost-windows li { text-align:center; min-width:0; color:var(--muted); font-size:.79rem; overflow-wrap:anywhere; }
+/* 金额独立于图形可读取。 */
+.chart-value { display:block; color:var(--text); font-family:var(--mono); font-size:.89rem; }
+/* 以横向网格辅助辨别相对高度。 */
+.column-track { position:relative; display:block; height:76px; margin:6px 0; background:repeating-linear-gradient(to top,#22314a 0 1px,transparent 1px 25%); }
+/* 零线跟随实际费用范围，抵扣金额可显示在零线下方。 */
+.column-track::after { content:""; position:absolute; inset-inline:0; bottom:var(--zero,0%); height:1px; background:#597293; }
+/* 柱形按实际金额与零线比例定位。 */
+.column-bar { position:absolute; bottom:var(--start,0%); left:22%; width:56%; height:var(--count,0%); min-height:2px; border-radius:4px 4px 0 0; background:linear-gradient(0deg,#2456a5,var(--blue)); }
+/* 异常期使用洋红，并保留真实金额和文字标签。 */
+.column-bar.spike { background:linear-gradient(0deg,#972950,var(--red)); }
+/* 后续核验耗费使用绿色。 */
+.column-bar.followup { background:linear-gradient(0deg,#115c4a,var(--green)); }
+/* 调查结果及引用在案卷顶部可直接点开。 */
+.verdict h3,.verdict p,.section h3 { margin-bottom:8px; }
+/* 关闭或未启用模型时按照页面的可见状态呈现。 */
+.verdict label { display:block; margin-bottom:8px; }
+/* 取证汇总用面板分隔线区分行动与补充证据。 */
+.run-summary { font-family:var(--mono); color:var(--muted); padding-top:8px; border-top:1px solid var(--line); }
+/* 处置下载也分配足够的触控高度。 */
+#handoff { display:inline-flex; align-items:center; min-height:44px; }
+/* 表头和项目细分横线便于查账。 */
+table { width:100%; text-align:left; border-collapse:collapse; }
+/* 费用行保留舒适的可见分隔。 */
+th,td { padding:5px 2px; border-bottom:1px solid var(--line); }
+/* 金额列右对齐并以等宽形式显示。 */
+th:last-child,td:last-child { text-align:right; font-variant-numeric:tabular-nums; }
+/* 快照成对显示不同时间段。 */
+.snapshots { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }
+/* 快照内容允许长变量在自身单元格中断行。 */
+.snapshots > div { min-width:0; padding:9px; border:1px solid var(--line); border-radius:7px; background:var(--raised); }
+/* 资源需求为原始 JSON 文本，保留格式和阅读顺序。 */
+pre { margin:5px 0 0; white-space:pre-wrap; overflow-wrap:anywhere; color:#b9cce7; font:13px/1.5 var(--mono); }
+/* 复盘和轨迹位于两个证据面板之后。 */
+#resolution-panel,#trace { margin-top:12px; }
+/* 通过颜色提示已完成的回落核验。 */
+#resolution-result { color:var(--green-text); }
+/* 复盘表单将选项和提交动作顺序排列。 */
+#resolution-form { display:grid; gap:8px; max-width:520px; }
+/* 对齐复盘按钮与上方说明。 */
+#resolution-form button { justify-self:start; }
+/* 轨迹事件具有独立行和清晰的时间色。 */
+.timeline li { padding:9px 0; border-top:1px solid var(--line); }
+/* 证据链接用蓝色、下划线和明确的悬停状态表示。 */
+a { color:var(--blue-text); text-underline-offset:3px; }
+/* 锚定证据时展示目标面板高亮边框。 */
+.section:target { border-color:var(--blue); }
+/* 平板模式改用较窄的边距和网格。 */
+@media (max-width:1100px) { main,.mast-inner { width:calc(100% - 40px); } .workspace { grid-template-columns:minmax(185px,225px) minmax(0,1fr); } .panel { padding:16px; } }
+/* 手机保持原操作顺序，改用竖向证据布局。 */
+@media (max-width:820px) { main,.mast-inner { width:calc(100% - 28px); } main { padding-top:27px; } .workspace { grid-template-columns:1fr; } }
+/* 小屏将图和证据逐块堆叠，避免金额或资源行溢出。 */
+@media (max-width:555px) { .case-grid,.proof-grid { grid-template-columns:1fr; } .totals > div { padding:10px 7px; } .section { padding:11px; } }
+/* 减少动画的系统偏好同时覆盖鼠标反馈。 */
+@media (prefers-reduced-motion:reduce) { button { transition:none; } }
+
+/* Monitoring overview */
+h1 { font-size:clamp(29px,3vw,41px); letter-spacing:-.025em; }
+button { border-radius:6px; }
+button:active:not(:disabled) { transform:scale(.98); }
+button.primary { background:#94bfff; border-color:#94bfff; }
+.notice:empty { min-height:0; margin:18px 0; }
+#monitor { margin-top:26px; }
+.monitor-header,.monitor-indicators,.money-line,.monitor-detail summary {
+  display:flex; align-items:center; flex-wrap:wrap; gap:10px;
+}
+.monitor-header,.monitor-detail summary,.money-line { justify-content:space-between; }
+.monitor-header,.monitor-detail,#monitor-help { font-size:14px; color:var(--muted); }
+.signal { border-radius:20px; padding:4px 11px; font-size:13px; font-weight:600; background:#1a2b44; color:#adccfa; }
+#watch-state { background:#332a1b; color:#fac779; }
+#watch-state::before { content:""; display:inline-block; width:7px; height:7px; border-radius:50%; background:currentColor; margin-right:7px; }
+#watch-state[data-ready=true] { background:#102f2b; color:#87e2c6; }
+#scan-time,#monitor-scope,.metric strong,.monitor-log li { font-variant-numeric:tabular-nums; }
+#monitor-error,#monitor-case { padding:10px 14px; margin:12px 0; color:#ffcd85; background:#2b241c; border-radius:6px; }
+#monitor-case { color:#b3d2ff; background:#182a42; }
+.monitor-metrics { display:grid; grid-template-columns:1.45fr 1fr 1fr 1fr; gap:12px; margin-top:14px; }
+.metric { padding:20px 22px; border:1px solid var(--line); border-radius:10px; background:var(--surface); min-width:0; }
+.metric h2,.metric small,.metric>span { color:var(--muted); font-size:14px; font-weight:500; }
+.metric small { font:12px var(--mono); margin-left:4px; }
+.metric>span { font-size:13px; }
+.metric strong { display:block; font:600 clamp(22px,2.4vw,34px)/1.15 var(--mono); letter-spacing:-.035em; margin:10px 0 7px; overflow-wrap:anywhere; }
+#monitor-review { color:#fac779; }
+#monitor-follow { color:var(--blue-text); }
+#trend { display:flex; flex:1; max-width:110px; gap:3px; align-items:end; justify-content:end; overflow:hidden; }
+#trend i { background:#6686b6; max-width:10px; min-width:1px; flex:1; border-radius:2px; }
+#trend i:last-child { background:#a2caff; }
+#trend i.gap { background:#a78b62; }
+.monitor-detail,#monitor-help { border-bottom:1px solid var(--line); margin:10px 0; padding:4px 0 9px; }
+.monitor-detail summary span:first-child,#monitor-help summary { color:var(--blue-text); }
+.monitor-detail summary::after { content:"+"; font-size:20px; }
+.monitor-detail[open] summary::after { content:"−"; }
+#last-observation { margin-left:auto; font-weight:400; }
+#policy,#monitor-help p { margin:12px 0; }
+#monitor-help { padding-top:15px; }
+#monitor-help code { padding:8px; display:block; background:var(--raised); color:var(--text); overflow-wrap:anywhere; }
+.monitor-log { display:grid; grid-template-columns:1fr 1fr; gap:24px; margin:12px 0; }
+.monitor-log h3 { color:var(--text); font-size:15px; }
+.monitor-log ol { padding:0; margin:8px 0 0; list-style:none; max-height:240px; overflow:auto; }
+.monitor-log li { border-top:1px solid var(--line); padding:9px 0; }
+#monitor,#monitor-help { overflow-wrap:anywhere; }
+@media(max-width:1100px) { .monitor-metrics { grid-template-columns:1fr 1fr; } }
+@media(max-width:750px) {
+  .monitor-log { grid-template-columns:1fr; }
+  .metric { padding:14px 12px; }
+  .metric>span { font-size:12px; }
+  #trend { display:none; }
+  .monitor-detail summary span:first-child { flex:1; }
+  #last-observation { order:3; flex-basis:100%; }
+  .monitor-metrics { gap:8px; }
+}
+@media(prefers-reduced-motion:no-preference) {
+  .metric { animation:arrive .35s ease-out both; }
+  .metric:nth-child(2) { animation-delay:65ms; }
+  .metric:nth-child(3) { animation-delay:130ms; }
+  .metric:nth-child(4) { animation-delay:195ms; }
+  @keyframes arrive { from {opacity:0; transform:translateY(7px)} to {opacity:1; transform:translateY(0)} }
+}
+
+.session-nav{display:flex;align-items:center;gap:18px}
+.session-nav a{display:inline-flex;align-items:center;min-height:44px;color:var(--blue-text);font-weight:600;text-decoration:none}
+.session-nav a:hover{text-decoration:underline}
+@media(max-width:555px){.session-nav{gap:10px}.session-nav a{font-size:13px}.mast-inner{gap:2px 10px}}

@@ -1,0 +1,12 @@
+[
+  {"id":"mixed_tied_drivers","before":[7,3,0,4,0,0],"after":[25,4,0,22,0,0],"replicas_before":2,"replicas_after":4,"diagnosis":"needs_evidence","component":["cpu","pv"]},
+  {"id":"stateful_controller","before":[31,9,0,0,0,0],"after":[49,9,0,0,0,0],"replicas_before":1,"replicas_after":3,"diagnosis":"needs_evidence","component":"cpu","kind":"statefulset"},
+  {"id":"bench_credit","before":[31,9,2,0,1,-16],"after":[35,10,2,0,1,2],"replicas_before":2,"replicas_after":2,"diagnosis":"allocation_shift","component":"other"},
+  {"id":"multiple_teams","before":[14,6,0,0,0,0],"after":[22,11,0,0,84,0],"replicas_before":null,"replicas_after":null,"diagnosis":"allocation_shift","component":"network"},
+  {"id":"new_service_below_absolute","before":null,"after":[3.4,0.4,0,0,0,0],"replicas_before":null,"replicas_after":1,"diagnosis":null,"component":null},
+  {"id":"new_gpu_service","before":null,"after":[2,1,195,0,0,0],"replicas_before":null,"replicas_after":2,"diagnosis":"no_baseline","component":null},
+  {"id":"floating_exact_boundary","before":[20.111111,4.888889,0,0,0,0],"after":[25.111111,4.888889,0,0,0,0],"replicas_before":4,"replicas_after":5,"diagnosis":"rollout_correlated","component":"cpu"},
+  {"id":"floating_below_boundary","before":[20.111111,4.888889,0,0,0,0],"after":[25.111110,4.888889,0,0,0,0],"replicas_before":4,"replicas_after":5,"diagnosis":null,"component":null},
+  {"id":"memory_spike_disk_credit","before":[51,25,0,31,0,0],"after":[54,88,0,1,0,0],"replicas_before":5,"replicas_after":7,"diagnosis":"rollout_correlated","component":"ram"},
+  {"id":"no_after_release","before":[14,29,0,0,0,0],"after":[19,65,0,0,0,0],"replicas_before":1,"replicas_after":null,"diagnosis":"needs_evidence","component":"ram"}
+]

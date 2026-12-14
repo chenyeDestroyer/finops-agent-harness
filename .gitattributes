@@ -1,0 +1,6 @@
+# Keep archived hashes identical on Windows and Unix, including the measured source snapshot.
+* -text
+*.png binary
+*.jpg binary
+learning_eval/reports/** linguist-generated=true
+learning_eval/reports/finops-ui/** linguist-vendored=true

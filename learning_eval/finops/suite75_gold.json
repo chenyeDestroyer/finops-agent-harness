@@ -1,0 +1,9 @@
+{
+  "unit": ["unit_up","unit_ok","unit_ok","unknown","unknown","unit_up"],
+  "memory": ["sustained","burst","steady","sustained","steady","unknown"],
+  "egress": ["traffic_only","rate_only","both_up","unknown","traffic_only","unknown"],
+  "volume": ["detached","mounted","unknown","unknown","unknown","detached"],
+  "gpu": ["regular_run","unusual_run","unusual_run","unknown","regular_run","regular_run"],
+  "owner": ["transfer_valid","transfer_denied","unknown","unknown","unknown","transfer_valid"],
+  "recovery": ["recovered","still_high","unknown"]
+}
